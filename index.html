@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PictoBlox Lesson: Multiplication Quiz Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Calm Harmony (Neutrals with PictoBlox Accents) -->
+    <!-- Application Structure Plan: A single-page, vertical scrolling app with a sticky top navigation. This structure is ideal for a step-by-step lesson, allowing users to follow a linear path or use the nav to jump to specific sections. The core interaction is this scroll-spy navigation. The design visually mimics the PictoBlox block-based environment to reinforce the lesson's content, making it more intuitive and engaging than plain text. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Lesson Steps 1-7. Goal: Organize/Inform. Viz/Presentation: Sequential <section> elements. Interaction: Sticky scroll-spy navigation. Justification: Mirrors the lesson's logical flow, easy to follow. Method: HTML/Tailwind/JS.
+        - Report Info: PictoBlox block descriptions. Goal: Inform/Engage. Viz/Presentation: Visually styled HTML <div> elements that mimic PictoBlox blocks (colors, shapes). Interaction: None (visual only). Justification: Connects text to the visual PictoBlox environment, improving comprehension. Method: HTML/Tailwind CSS.
+        - Report Info: Full Script Code & Variables. Goal: Synthesize. Viz/Presentation: Dedicated text block and list with color-coding. Interaction: None (reference only). Justification: Provides a single source of truth for implementation, with enhanced readability via color-based text. Method: HTML/Tailwind.
+        - Report Info: Key Concepts (Variables, Loops, Conditionals). Goal: Inform/Reinforce. Viz/Presentation: Clickable cards in a footer section. Interaction: Click to show a modal with definitions. Justification: Isolates and reinforces core programming concepts. Method: HTML/Tailwind/JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto+Mono:wght=500&display=swap');
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+        .block {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            color: white;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.25;
+            min-height: 2.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .block-event { background-color: #f59e0b; color: white; border-radius: 1.5rem 1.5rem 0.25rem 0.25rem; }
+        .block-data { background-color: #f97316; }
+        .block-sensing { background-color: #06b6d4; }
+        .block-control { background-color: #ca8a04; }
+        .block-operator { background-color: #22c55e; }
+        .block-looks { background-color: #a855f7; }
+        .block-value {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.75rem;
+            background-color: rgba(0,0,0,0.15);
+            font-weight: bold;
+            color: white;
+            min-width: 2rem;
+            text-align: center;
+        }
+        .block-data .block-value { background-color: #fb923c; }
+        .block-sensing .block-value { background-color: #22d3ee; }
+        .block-operator .block-value { background-color: #4ade80; }
+        .block-looks .block-value { background-color: #c084fc; }
+
+        .nav-link {
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            color: #4b5563;
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link:hover {
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .nav-link.active {
+            background-color: #fff;
+            color: #f97316;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .table-cell {
+            padding: 0.75rem 1rem;
+            vertical-align: top;
+            border-bottom: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body class="bg-neutral-50 text-neutral-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm py-6">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl font-bold text-neutral-900">PictoBlox Lesson</h1>
+            <p class="text-xl text-f97316">Building a Multiplication Quiz Game</p>
+        </div>
+    </header>
+
+    <!-- Sticky Navigation -->
+    <nav class="sticky top-0 bg-neutral-100 z-10 shadow-md">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between overflow-x-auto">
+                <a href="#objective" class="nav-link whitespace-nowrap">Objective</a>
+                <a href="#step1" class="nav-link whitespace-nowrap">Step 1: Init</a>
+                <a href="#step4" class="nav-link whitespace-nowrap">Step 4: Logic</a>
+                <a href="#full-script" class="nav-link whitespace-nowrap">Full Script</a>
+                <a href="#concepts" class="nav-link whitespace-nowrap">Key Concepts</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- Section: Objective -->
+        <section id="objective" class="pt-16 -mt-16 mb-12">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-4 text-orange-600">Lesson Objective</h2>
+                <p class="text-lg text-neutral-700">
+                    To learn how to use **variables**, **loops** (`repeat`), and **conditional logic** (`if/else`) to create an interactive quiz game that tests a user on a multiplication table of their choice. The structure below is the most logical path for building this game from scratch.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section: Step 1 -->
+        <section id="step1" class="pt-16 -mt-16 mb-12">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-orange-600">Step 1 & 2: Initialization and Input</h2>
+                <p class="text-neutral-700 mb-6">Before the game starts, you must initialize your variables to ensure a clean slate, and then ask the user which multiplication table they want to practice (e.g., the 7s table).</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[600px] border-collapse">
+                        <thead>
+                            <tr class="bg-neutral-100">
+                                <th class="table-cell text-left font-semibold">Block Type</th>
+                                <th class="table-cell text-left font-semibold">Block Example</th>
+                                <th class="table-cell text-left font-semibold">Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="table-cell">Start & Reset</td>
+                                <td class="table-cell">
+                                    <div class="block block-event">when 🏁 clicked</div>
+                                    <div class="block block-data">set <span class="block-value">SCORE</span> to <span class="block-value">0</span></div>
+                                    <div class="block block-data">set <span class="block-value">COUNTER</span> to <span class="block-value">1</span></div>
+                                </td>
+                                <td class="table-cell">Resets the score and the question counter.</td>
+                            </tr>
+                            <tr>
+                                <td class="table-cell">User Input</td>
+                                <td class="table-cell">
+                                    <div class="block block-sensing">ask <span class="block-value">ENTER A NUMBER...</span> and wait</div>
+                                    <div class="block block-data">set <span class="block-value">NUMBER</span> to <span class="block-value">answer</span></div>
+                                </td>
+                                <td class="table-cell">Prompts the user. The chosen number is saved into the **NUMBER** variable.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Step 3-6 (Logic) -->
+        <section id="step4" class="pt-16 -mt-16 mb-12">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-orange-600">Step 3-6: The Loop and Conditional Logic</h2>
+                <p class="text-neutral-700 mb-6">The entire quiz runs inside the **repeat 12** loop. This section handles the calculation, asking the question, and scoring based on the user's answer. </p>
+                
+                <div class="flex flex-col space-y-4">
+                    <div class="bg-neutral-100 p-4 rounded-lg">
+                        <h3 class="font-semibold text-lg mb-2">3. The Game Loop</h3>
+                        <div class="block block-control p-4 pl-8 border-l-4 border-yellow-700 max-w-lg">
+                            <div>repeat <span class="block-value">12</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-neutral-100 p-4 rounded-lg">
+                        <h3 class="font-semibold text-lg mb-2">4. Calculate Key & Ask Question</h3>
+                        <div class="block block-data">set <span class="block-value">ANSWER KEY</span> to <span class="block block-operator"><span class="block-value">NUMBER</span> * <span class="block-value">COUNTER</span></span></div>
+                        <div class="block block-sensing">ask <span class="block block-operator"><span class="block-value">NUMBER</span> join <span class="block-value"> x </span> join <span class="block-value">COUNTER</span> join <span class="block-value"> = ?</span></span> and wait</div>
+                        <p class="text-sm text-neutral-600 italic mt-2">The **join** blocks create the question: e.g., "7 x 1 = ?"</p>
+                    </div>
+
+                    <div class="bg-neutral-100 p-4 rounded-lg">
+                        <h3 class="font-semibold text-lg mb-2">5. Conditional Check (Scoring)</h3>
+                        <div class="block block-control p-4 pl-8 border-l-4 border-yellow-700 max-w-lg">
+                            <div>
+                                <div>if <span class="block block-operator"><span class="block-value">answer</span> = <span class="block-value">ANSWER KEY</span></span> then</div>
+                                <div class="bg-yellow-700 p-4 rounded mt-2">
+                                    <div class="block block-looks">say <span class="block-value">Correct!</span> for <span class="block-value">2</span> secs</div>
+                                    <div class="block block-data">change <span class="block-value">SCORE</span> by <span class="block-value">1</span></div>
+                                </div>
+                                <div class="mt-2">else</div>
+                                <div class="bg-yellow-700 p-4 rounded mt-2">
+                                    <div class="block block-looks">say <span class="block block-operator"><span class="block-value">WRONG! ...</span> join <span class="block-value">ANSWER KEY</span></span> for <span class="block-value">2</span> secs</div>
+                                    <div class="block block-data">change <span class="block-value">SCORE</span> by <span class="block-value">-1</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-neutral-100 p-4 rounded-lg">
+                        <h3 class="font-semibold text-lg mb-2">6. Iterate Counter</h3>
+                        <div class="block block-data">change <span class="block-value">COUNTER</span> by <span class="block-value">1</span></div>
+                        <p class="text-sm text-neutral-600 italic mt-2">This is the last block inside the loop, advancing to the next question.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section: Full Script (New Content) -->
+        <section id="full-script" class="pt-16 -mt-16 mb-12">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-orange-600">Complete Script Text</h2>
+                <p class="text-neutral-700 mb-4">This is the entire script from start to finish, **color-coded to match the PictoBlox categories** for easy assembly and reference.</p>
+
+                <h3 class="font-bold text-xl mb-3 mt-6 text-neutral-800">1. Required Variables</h3>
+                <p class="text-neutral-700 mb-4">You **must** create these four variables in the **Data** category before starting:</p>
+                <ul class="list-disc list-inside ml-4 text-neutral-700 font-semibold space-y-1">
+                    <li><span class="text-orange-600">**SCORE**</span>: Tracks the player's total points.</li>
+                    <li><span class="text-orange-600">**COUNTER**</span>: Tracks the current multiplier (1 to 12).</li>
+                    <li><span class="text-orange-600">**NUMBER**</span>: Stores the multiplication table chosen by the user.</li>
+                    <li><span class="text-orange-600">**ANSWER KEY**</span>: Stores the calculated correct answer for each question.</li>
+                </ul>
+
+                <h3 class="font-bold text-xl mb-3 mt-6 text-neutral-800">2. Script Logic</h3>
+                <pre class="bg-neutral-900 text-neutral-300 p-4 rounded-lg overflow-x-auto text-sm md:text-base font-mono leading-relaxed">
+<span class="text-amber-400">when flag clicked</span>
+    <span class="text-orange-500">set</span> <span class="text-orange-300">SCORE</span> to <span class="text-orange-300">0</span>
+    <span class="text-orange-500">set</span> <span class="text-orange-300">COUNTER</span> to <span class="text-orange-300">1</span>
+    <span class="text-cyan-400">ask</span> <span class="text-neutral-300">[ENTER A NUMBER FOR THE MULTIPLICATION TABLE]</span> <span class="text-cyan-400">and wait</span>
+    <span class="text-orange-500">set</span> <span class="text-orange-300">NUMBER</span> to <span class="text-cyan-400">answer</span>
+    <span class="text-yellow-600">repeat</span> <span class="text-neutral-300">12</span>
+        <span class="text-orange-500">set</span> <span class="text-orange-300">ANSWER KEY</span> to (<span class="text-orange-300">NUMBER</span> <span class="text-green-400">*</span> <span class="text-orange-300">COUNTER</span>)
+        <span class="text-cyan-400">ask</span> <span class="text-green-400">[join (<span class="text-orange-300">NUMBER</span>) join [ x ] join (<span class="text-orange-300">COUNTER</span>) join [ = ?]]</span> <span class="text-cyan-400">and wait</span>
+        <span class="text-yellow-600">if</span> [<span class="text-cyan-400">answer</span> <span class="text-green-400">=</span> <span class="text-orange-300">ANSWER KEY</span>] <span class="text-yellow-600">then</span>
+            <span class="text-purple-400">say</span> <span class="text-neutral-300">[Correct!]</span> <span class="text-neutral-300">for</span> <span class="text-neutral-300">2 seconds</span>
+            <span class="text-orange-500">change</span> <span class="text-orange-300">SCORE</span> <span class="text-neutral-300">by</span> <span class="text-neutral-300">1</span>
+        <span class="text-yellow-600">else</span>
+            <span class="text-purple-400">say</span> <span class="text-green-400">[join [WRONG! THE ANSWER WAS ] join (<span class="text-orange-300">ANSWER KEY</span>)]</span> <span class="text-neutral-300">for</span> <span class="text-neutral-300">2 seconds</span>
+            <span class="text-orange-500">change</span> <span class="text-orange-300">SCORE</span> <span class="text-neutral-300">by</span> <span class="text-neutral-300">-1</span>
+        <span class="text-yellow-600">end</span>
+        <span class="text-orange-500">change</span> <span class="text-orange-300">COUNTER</span> <span class="text-neutral-300">by</span> <span class="text-neutral-300">1</span>
+    <span class="text-yellow-600">end</span>
+    <span class="text-purple-400">say</span> <span class="text-green-400">[join [GAME OVER! YOUR FINAL SCORE IS ] join (<span class="text-orange-300">SCORE</span>)]</span> <span class="text-neutral-300">for</span> <span class="text-neutral-300">5 seconds</span>
+                </pre>
+            </div>
+        </section>
+
+        <!-- Section: Step 7 -->
+        <section id="step7" class="pt-16 -mt-16 mb-12">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-orange-600">Step 7: Game Over</h2>
+                <p class="text-neutral-700 mb-6">Once the 12 questions are complete, the loop finishes and the script displays the final score.</p>
+                <div class="block block-looks">say <span class="block block-operator"><span class="block-value">GAME OVER! ...</span> join <span class="block-value">SCORE</span></span> for <span class="block-value">5</span> secs</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer / Key Concepts -->
+    <footer id="concepts" class="pt-16 -mt-16 bg-neutral-800 text-neutral-200">
+        <div class="max-w-5xl mx-auto p-8">
+            <h2 class="text-2xl font-bold mb-6 text-orange-400">Key Concepts</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-neutral-700 p-5 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold mb-2">Variables</h3>
+                    <p class="text-neutral-300">Containers for storing information. In this game, we use `SCORE`, `COUNTER`, `NUMBER`, and `ANSWER KEY` to keep track of the game's state.</p>
+                    <button data-concept="variables" class="concept-button mt-4 text-orange-400 font-medium">Learn More</button>
+                </div>
+                <div class="bg-neutral-700 p-5 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold mb-2">Loops (`repeat`)</h3>
+                    <p class="text-neutral-300">A way to run a block of code multiple times. We use `repeat 12` to ask exactly 12 questions without copying the same code 12 times.</p>
+                    <button data-concept="loops" class="concept-button mt-4 text-orange-400 font-medium">Learn More</button>
+                </div>
+                <div class="bg-neutral-700 p-5 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold mb-2">Conditionals (`if/else`)</h3>
+                    <p class="text-neutral-300">Used to make decisions. The `if/else` block checks if the user's `answer` is equal to the `ANSWER KEY` and runs different code for correct vs. wrong answers.</p>
+                    <button data-concept="conditionals" class="concept-button mt-4 text-orange-400 font-medium">Learn More</button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl max-w-md w-full p-6 relative">
+            <button id="close-modal" class="absolute top-3 right-3 text-neutral-500 hover:text-neutral-800 text-2xl">&times;</button>
+            <h3 id="modal-title" class="text-2xl font-bold mb-4 text-orange-600"></h3>
+            <p id="modal-body" class="text-neutral-700"></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('nav a');
+            const modal = document.getElementById('modal');
+            const closeModal = document.getElementById('close-modal');
+            const conceptButtons = document.querySelectorAll('.concept-button');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+
+            const conceptData = {
+                variables: {
+                    title: 'Variables',
+                    body: 'Variables are like boxes where you can store values. In PictoBlox, you create them in the "Data" category. In our game: \n\n- `SCORE` stores the player\'s points.\n- `COUNTER` stores the current question number (1, 2, 3...).\n- `NUMBER` stores the multiplication table the user chose (e.g., 7).\n- `ANSWER KEY` stores the correct calculated answer for the current question.'
+                },
+                loops: {
+                    title: 'Loops (repeat)',
+                    body: 'Loops run code multiple times. The `repeat 12` block is from the "Control" category. It takes all the blocks inside it and runs them, one after another, 12 times. This is perfect for our quiz, as it allows us to ask 12 questions using only one set of logic blocks.'
+                },
+                conditionals: {
+                    title: 'Conditionals (if/else)',
+                    body: 'Conditionals make decisions. The `if/else` block (from "Control") checks a true/false question. In our case, it checks "is the user\'s `answer` equal to the `ANSWER KEY`?".\n\n- If TRUE, the code inside the `if` section runs (Correct! +1 point).\n- If FALSE, the code inside the `else` section runs (Wrong! -1 point).'
+                }
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                        });
+                    }
+                });
+            }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            conceptButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const conceptKey = button.getAttribute('data-concept');
+                    const data = conceptData[conceptKey];
+                    if (data) {
+                        modalTitle.textContent = data.title;
+                        modalBody.textContent = data.body;
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                    }
+                });
+            });
+
+            const hideModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            closeModal.addEventListener('click', hideModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    hideModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
